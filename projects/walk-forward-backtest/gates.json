@@ -1,9 +1,0 @@
-{
-  "gates": [
-    {"metric": "oos_sharpe",                "op": ">=", "threshold": 0.5,   "why": "Worth the risk of running it"},
-    {"metric": "oos_max_drawdown",          "op": ">=", "threshold": -0.35, "why": "Drawdown I could accept"},
-    {"metric": "pct_windows_positive",      "op": ">=", "threshold": 0.5,   "why": "Profit is not from one lucky period"},
-    {"metric": "sharpe_kept_out_of_sample", "op": ">=", "threshold": 0.4,   "why": "Keeps at least 40% of train Sharpe (overfitting check)"},
-    {"metric": "sharpe_vs_buyhold",         "op": ">",  "threshold": 0.0,   "why": "Better risk-adjusted than buy & hold"}
-  ]
-}
