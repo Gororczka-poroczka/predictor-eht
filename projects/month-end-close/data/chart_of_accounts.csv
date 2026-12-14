@@ -1,0 +1,13 @@
+account,name,type
+1000,Cash at bank,Asset
+1100,Accounts receivable,Asset
+2000,Accounts payable,Liability
+2100,Accrued expenses,Liability
+3000,Equity,Equity
+4000,Revenue,Income
+4100,Interest income,Income
+5000,Salaries,Expense
+5100,Rent,Expense
+5200,Bank charges,Expense
+5300,Services purchased,Expense
+9999,Suspense,Suspense
