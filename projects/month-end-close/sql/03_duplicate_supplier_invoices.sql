@@ -1,4 +1,3 @@
--- Same supplier + same invoice number booked more than once = risk of paying twice.
 SELECT supplier,
        invoice_no,
        COUNT(DISTINCT entry_id)          AS times_booked,

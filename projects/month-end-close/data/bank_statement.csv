@@ -1,44 +1,44 @@
 date,amount,reference,description,balance
-2026-11-02,6321.57,RCPT-018,Incoming transfer RCPT-018,56321.57
-2026-11-02,-4500.0,RENT-11,Kraków Office Rent,51821.57
-2026-11-04,8843.49,RCPT-010,Incoming transfer RCPT-010,60665.06
-2026-11-05,3825.74,RCPT-005,Incoming transfer RCPT-005,64490.8
-2026-11-05,1071.21,RCPT-020,Incoming transfer RCPT-020,65562.01
-2026-11-06,-5121.57,PAY-004,Outgoing transfer Allegro Business,60440.44
-2026-11-07,4325.58,RCPT-017,Incoming transfer RCPT-017,64766.02
-2026-11-07,-5979.68,PAY-002,Outgoing transfer Biuro Rachunkowe Nowak,58786.34
-2026-11-09,-2109.05,PAY-005,Outgoing transfer TAURON,56677.29
-2026-11-09,-3710.84,PAY-009,Outgoing transfer Biuro Rachunkowe Nowak,52966.45
-2026-11-09,-829.54,PAY-011,Outgoing transfer Allegro Business,52136.91
-2026-11-10,-396.2,PAY-001,Outgoing transfer Comarch S.A.,51740.71
-2026-11-10,2222.22,,Incoming transfer (no reference),53962.93
-2026-11-12,1931.34,RCPT-007,Incoming transfer RCPT-007,55894.27
-2026-11-12,-1284.22,PAY-006,Outgoing transfer UPC Polska,54610.05
-2026-11-12,1530.0,RCPT-TRP,Incoming transfer RCPT-TRP,56140.05
-2026-11-13,2012.99,RCPT-002,Incoming transfer RCPT-002,58153.04
-2026-11-13,6296.96,RCPT-008,Incoming transfer RCPT-008,64450.0
-2026-11-15,1377.45,RCPT-003,Incoming transfer RCPT-003,65827.45
-2026-11-15,-453.58,PAY-010,Outgoing transfer Kraków Office Rent,65373.87
-2026-11-16,-5161.64,PAY-013,Outgoing transfer UPC Polska,60212.23
-2026-11-16,-820.0,PAY-DUP,Outgoing transfer Comarch S.A.,59392.23
-2026-11-18,2729.47,RCPT-013,Incoming transfer RCPT-013,62121.7
-2026-11-18,4630.0,RCPT-015,Incoming transfer RCPT-015,66751.7
-2026-11-18,-5464.97,PAY-000,Outgoing transfer Orlen Sp. z o.o.,61286.73
-2026-11-18,-611.61,PAY-003,Outgoing transfer Kraków Office Rent,60675.12
-2026-11-19,5732.29,RCPT-001,Incoming transfer RCPT-001,66407.41
-2026-11-20,3635.13,RCPT-021,Incoming transfer RCPT-021,70042.54
-2026-11-20,-2957.93,PAY-007,Outgoing transfer Orlen Sp. z o.o.,67084.61
-2026-11-22,1854.28,RCPT-000,Incoming transfer RCPT-000,68938.89
-2026-11-22,-4513.71,PAY-008,Outgoing transfer Comarch S.A.,64425.18
-2026-11-23,7497.24,RCPT-009,Incoming transfer RCPT-009,71922.42
-2026-11-23,5340.59,RCPT-011,Incoming transfer RCPT-011,77263.01
-2026-11-24,-1969.96,PAY-012,Outgoing transfer TAURON,75293.05
-2026-11-26,6235.31,RCPT-006,Incoming transfer RCPT-006,81528.36
-2026-11-26,3696.85,RCPT-012,Incoming transfer RCPT-012,85225.21
-2026-11-26,7912.14,RCPT-014,Incoming transfer RCPT-014,93137.35
-2026-11-26,8191.73,RCPT-019,Incoming transfer RCPT-019,101329.08
-2026-11-27,8576.29,RCPT-004,Incoming transfer RCPT-004,109905.37
-2026-11-27,-18250.0,PAYROLL-11,Payroll batch,91655.37
-2026-11-28,1481.56,RCPT-016,Incoming transfer RCPT-016,93136.93
-2026-11-30,-45.0,FEE-11,Account maintenance fee,93091.93
-2026-11-30,12.37,INT-11,Interest credit,93104.3
+2026-11-01,5005.65,RCPT-018,Incoming transfer RCPT-018,55005.65
+2026-11-02,-4500.0,RENT-11,Office rent,50505.65
+2026-11-03,1347.98,RCPT-021,Incoming transfer RCPT-021,51853.63
+2026-11-04,-4329.99,PAY-005,Outgoing transfer TAURON,47523.64
+2026-11-04,-5988.05,PAY-010,Outgoing transfer Office Rent,41535.59
+2026-11-05,8980.78,RCPT-016,Incoming transfer RCPT-016,50516.37
+2026-11-05,5417.77,RCPT-019,Incoming transfer RCPT-019,55934.14
+2026-11-06,-5943.3,PAY-009,Outgoing transfer Biuro Rachunkowe Nowak,49990.84
+2026-11-07,1288.32,RCPT-010,Incoming transfer RCPT-010,51279.16
+2026-11-07,-4620.83,PAY-004,Outgoing transfer Allegro Business,46658.33
+2026-11-08,5847.61,RCPT-008,Incoming transfer RCPT-008,52505.94
+2026-11-10,1571.81,RCPT-004,Incoming transfer RCPT-004,54077.75
+2026-11-10,4550.11,RCPT-015,Incoming transfer RCPT-015,58627.86
+2026-11-10,-303.11,PAY-000,Outgoing transfer Orlen,58324.75
+2026-11-10,-3969.18,PAY-008,Outgoing transfer Comarch,54355.57
+2026-11-10,2222.22,,Incoming transfer (no reference),56577.79
+2026-11-11,1683.99,RCPT-020,Incoming transfer RCPT-020,58261.78
+2026-11-11,-2850.32,PAY-007,Outgoing transfer Orlen,55411.46
+2026-11-12,-3527.58,PAY-002,Outgoing transfer Biuro Rachunkowe Nowak,51883.88
+2026-11-12,-4843.02,PAY-006,Outgoing transfer UPC Polska,47040.86
+2026-11-12,1530.0,RCPT-TRP,Incoming transfer RCPT-TRP,48570.86
+2026-11-13,-5939.02,PAY-012,Outgoing transfer TAURON,42631.84
+2026-11-14,-796.72,PAY-003,Outgoing transfer Office Rent,41835.12
+2026-11-16,-354.58,PAY-013,Outgoing transfer UPC Polska,41480.54
+2026-11-16,-820.0,PAY-DUP,Outgoing transfer Comarch,40660.54
+2026-11-17,923.01,RCPT-009,Incoming transfer RCPT-009,41583.55
+2026-11-18,2314.21,RCPT-002,Incoming transfer RCPT-002,43897.76
+2026-11-18,-2440.14,PAY-001,Outgoing transfer Comarch,41457.62
+2026-11-19,4509.51,RCPT-000,Incoming transfer RCPT-000,45967.13
+2026-11-19,4505.03,RCPT-001,Incoming transfer RCPT-001,50472.16
+2026-11-19,3475.61,RCPT-012,Incoming transfer RCPT-012,53947.77
+2026-11-21,6002.51,RCPT-006,Incoming transfer RCPT-006,59950.28
+2026-11-21,-2547.37,PAY-011,Outgoing transfer Allegro Business,57402.91
+2026-11-22,5056.82,RCPT-013,Incoming transfer RCPT-013,62459.73
+2026-11-22,4898.14,RCPT-014,Incoming transfer RCPT-014,67357.87
+2026-11-23,8711.01,RCPT-007,Incoming transfer RCPT-007,76068.88
+2026-11-25,2882.76,RCPT-017,Incoming transfer RCPT-017,78951.64
+2026-11-26,5965.04,RCPT-003,Incoming transfer RCPT-003,84916.68
+2026-11-26,5716.87,RCPT-011,Incoming transfer RCPT-011,90633.55
+2026-11-27,-18250.0,PAYROLL-11,Payroll,72383.55
+2026-11-28,1543.5,RCPT-005,Incoming transfer RCPT-005,73927.05
+2026-11-30,-45.0,FEE-11,Account maintenance fee,73882.05
+2026-11-30,12.37,INT-11,Interest credit,73894.42

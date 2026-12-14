@@ -8,7 +8,7 @@ Three self-contained Python projects. Each has its own README, sample data, CLI 
 | [walk-forward-backtest](walk-forward-backtest/) | Walk-forward out-of-sample testing, pre-registered pass/fail gates, regime analysis, parameter sweep | Quant / algo-trading analyst, risk |
 | [month-end-close](month-end-close/) | Bank reconciliation with proposed adjusting entries + SQL ledger controls (trial balance, duplicates, suspense) | R2R / GL accounting, banking operations |
 
-Common approach: every sample-data generator **plants known problems**, and the
+Common approach: every sample-data generator **adds known problems on purpose**, and the
 tests check that each one is found and nothing else is flagged.
 
 ```bash

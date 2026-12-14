@@ -1,4 +1,3 @@
--- Every journal entry must balance on its own (debits = credits).
 SELECT entry_id,
        MIN(date)                           AS date,
        MIN(description)                    AS description,

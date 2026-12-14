@@ -15,17 +15,17 @@ Output: a console summary and an Excel **close pack** (one sheet per check).
 ## Example: closing November 2026
 
 ```
-=== BANK RECONCILIATION, 2026-11 ===
-             Balance per bank statement  93104.30
+=== BANK RECONCILIATION 2026-11 ===
+             Balance per bank statement  73894.42
                   + Deposits in transit   6400.00
                  - Outstanding payments  -3155.40
-                = Adjusted bank balance  96348.90
+                = Adjusted bank balance  77139.02
 
-            Balance per books (GL 1000)  95381.53
+            Balance per books (GL 1000)  76171.65
           +/- Bank items not yet booked    -32.63
-+/- Booking errors (amount differences)    180.00
++/- Booking errors    180.00
            + Reverse duplicate postings    820.00
-                = Adjusted book balance  96348.90
+                = Adjusted book balance  77139.02
                  Unexplained difference      0.00
 Status: RECONCILED
 
@@ -44,9 +44,9 @@ Proposed adjusting journal entries:              Dr    Cr   amount
   Correct RCPT-TRP (transposition error)        1000  1100   180.00
   Reverse duplicate PAY-DUP                     1000  2000   820.00
 
-=== GENERAL LEDGER CONTROL CHECKS (SQL) ===
-Trial balance: debits 276,505.83 / credits 276,495.83 -> difference 10.00  <-- ledger does not balance
-!! unbalanced journals: 1      JE-0061 Accrual consulting  Dr 1000.00 / Cr 990.00
+=== LEDGER CHECKS (SQL) ===
+Trial balance: debits 280,962.08, credits 280,952.08, difference 10.00
+!!  unbalanced journals: 1      JE-0061 Accrual consulting  Dr 1000.00 / Cr 990.00
 !! duplicate supplier invoices: 1   UPC Polska FV/77/11/2026 booked twice (JE-0063, JE-0064)
 !! weekend manual postings: 1   JE-0062 on Sunday 2026-11-22
 !! suspense balance: 1          640.00 unidentified, to investigate
@@ -87,19 +87,30 @@ queries work on PostgreSQL or SQL Server with minimal changes:
 
 ```bash
 pip install -r requirements.txt
-python -m closekit.generate        # sample books for November 2026 -> data/
-python -m closekit --period 2026-11 --out close_pack.xlsx
-python -m pytest -q                # 11 tests
+python generate_data.py            # sample books for November 2026 -> data/
+python main.py --period 2026-11 --out close_pack.xlsx
+python -m pytest -q                # 9 tests
 ```
 
 Your own data: `--gl`, `--bank`, `--accounts` CSVs with the same columns as the files in `data/`.
 
 ## Tests
 
-The sample-data generator plants every problem on purpose and records the ground
-truth. The tests assert that each problem is found, that nothing else is flagged,
+The sample data generator adds every problem on purpose and saves the correct
+answer. The tests assert that each problem is found, that nothing else is flagged,
 that the reconciliation leaves **0.00 unexplained**, and that the trial balance
 difference equals the unbalanced journal.
+
+## Files
+
+```
+generate_data.py   creates one month of sample books with known problems
+bank_rec.py        matching, reconciliation statement, adjusting entries
+sql_checks.py      loads the ledger into SQLite and runs the queries in sql/
+sql/               the control checks, one SQL file each
+main.py            command line + Excel close pack
+tests/             pytest tests
+```
 
 ## Stack
 Python · pandas · SQL (SQLite) · openpyxl · pytest

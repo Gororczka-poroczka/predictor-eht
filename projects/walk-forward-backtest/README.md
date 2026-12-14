@@ -17,94 +17,92 @@ Any strategy that turns prices into positions can be plugged in.
 ## Example run
 
 ```
-$ python -m wfbt
-Walk-forward: train 730, test 182, 6 windows, cost 10.0 bps
+$ python main.py
+Train 730 days, test 182 days, 6 windows, costs 10 bps
 
-Out-of-sample vs buy & hold (same period):
-                 strategy (OOS)  buy & hold
-total_return              0.200      -0.176
-sharpe                    0.359       0.241
-max_drawdown             -0.472      -0.715
-time_in_market            0.518
+Out-of-sample result vs buy & hold (same period):
+                strategy  buy & hold
+total_return       0.406       2.300
+sharpe             0.487       1.050
+max_drawdown      -0.353      -0.363
+time_in_market     0.636
 
-Windows (params chosen on train, scored on the next unseen test window):
-test_start  fast  slow  is_sharpe  oos_sharpe  oos_return  buyhold_return
-2022-07-19    10   200     -0.614       0.000       0.000          -0.609
-2023-01-17    10   200     -0.452       0.460       0.050           0.259
-2023-07-18    10   200      0.097       1.137       0.254           0.254
-2024-01-16    10   200      0.602      -0.860      -0.206          -0.071
-2024-07-16     5    50      0.530       0.625       0.095           0.049
-2025-01-14     5    50      1.035       0.435       0.049           0.372
+Windows (parameters chosen on train, tested on the next unseen period):
+test_start  fast  slow  train_sharpe  test_sharpe  test_return  buyhold_return
+2022-07-19    30   100        -0.534       -1.274       -0.117          -0.250
+2023-01-17     5   100        -0.547        1.219        0.211           0.346
+2023-07-18     5    50         0.304        0.398        0.039           0.218
+2024-01-16     5   200         0.762        1.239        0.233           0.405
+2024-07-16     5   200         0.981        0.179       -0.021           0.393
+2025-01-14     5    50         0.997        0.435        0.049           0.372
 
-By market regime (OOS):
-          days  strategy_sharpe  buyhold_sharpe
-bear       396            0.845           0.185
-bull       360            0.701           0.988
-sideways   336           -0.615          -0.635
+By market regime (out-of-sample):
+          days  strategy_sharpe  buyhold_sharpe  strategy_return  buyhold_return
+bear       112            0.000           0.590            0.000           0.052
+bull       407            0.455           0.683            0.123           0.279
+sideways   573            0.587           1.404            0.252           1.453
 
-Pre-registered decision gates:
-  [FAIL] oos_sharpe               0.359 >= 0.5     Worth the operational risk of running it
-  [FAIL] oos_max_drawdown        -0.472 >= -0.35   Drawdown we could sit through
-  [PASS] pct_windows_positive     0.667 >= 0.5     Edge is not concentrated in one lucky window
-  [PASS] sharpe_degradation       1.800 >= 0.4     OOS keeps >= 40% of in-sample Sharpe
-  [PASS] sharpe_vs_buyhold        0.118 > 0.0      Better risk-adjusted than buy & hold
+Decision gates (fixed before the test):
+  [FAIL] oos_sharpe                   0.487 >= 0.5    Worth the risk of running it
+  [FAIL] oos_max_drawdown            -0.353 >= -0.35  Drawdown I could accept
+  [PASS] pct_windows_positive         0.667 >= 0.5    Profit is not from one lucky period
+  [PASS] sharpe_kept_out_of_sample    1.488 >= 0.4    Keeps at least 40% of train Sharpe
+  [FAIL] sharpe_vs_buyhold           -0.563 > 0.0     Better risk-adjusted than buy & hold
 
-VERDICT: REJECT: do not deploy
+VERDICT: REJECT, do not trade this
 ```
 
 ![Out-of-sample equity](results/equity_oos.png)
 ![Parameter sweep](results/param_sweep.png)
 
-### Reading the result
+### What the result means
 
-The strategy **beat buy & hold** (+20% vs −18%, and a smaller drawdown), and a naive
-backtest would have stopped there. The pre-registered gates still **reject** it:
+The strategy made money out-of-sample (+41%), and 4 of 6 test periods were
+positive. A simple backtest would call that a success. The gates fixed before
+the test still **reject** it:
 
-* A Sharpe of 0.36 is below the bar set in advance.
-* A 47% drawdown is more than we said we could tolerate.
-* The regime table explains why. The strategy protects capital in bear markets
-  (Sharpe 0.85 vs 0.19) but **lags in bull markets** and **loses in sideways
-  markets**, where crossovers whipsaw and pay costs.
-* The parameter heatmap is flat and low, with no robust plateau. Tuning the
-  parameters harder would only be overfitting.
-
-The useful conclusion is that this rule is a downside-protection overlay, not a
-stand-alone strategy. Getting that kind of conclusion is what the framework is for.
+* Buy & hold made +230% in the same period with a similar drawdown, so the strategy
+  added risk management but **lost most of the upside**.
+* The regime table shows where: in sideways markets the moving averages cross
+  back and forth, the strategy pays costs and misses rebounds (Sharpe 0.59 vs 1.40).
+* In the first window the parameters chosen on train had a **negative** train
+  Sharpe. Choosing "the least bad" parameters still lost money, so a better rule
+  would be to stay in cash when nothing works on train.
+* The sweep heatmap has no stable area of good parameters, so tuning more would
+  only be overfitting.
 
 ## Design decisions that prevent false results
 
 | Risk | How it's handled | Test |
 |---|---|---|
-| Look-ahead bias | Signal on close *t*, position from *t+1* | `test_no_lookahead_in_positions` changes future prices and asserts past positions are identical |
-| Train/test leakage | Test window always starts after its train window ends; OOS periods never overlap | `test_test_windows_never_overlap_train` |
-| Ignoring costs | Cost charged on every unit of turnover | `test_costs_charged_on_turnover` |
-| Regime label uses future | Trailing return, shifted one day | `test_regime_label_uses_only_past` |
+| Look-ahead bias | Signal on close *t*, position from *t+1* | `test_no_lookahead` changes future prices and asserts past positions are identical |
+| Train/test leakage | Test window always starts after its train window ends; OOS periods never overlap | `test_test_periods_do_not_overlap` |
+| Ignoring costs | Cost charged on every unit of turnover | `test_costs` |
+| Regime label uses future | Past 90-day return, shifted one day | `test_regime_uses_only_past` |
 | Moving the goalposts | Gates in a file, written before the run | |
 
 ## Run it
 
 ```bash
 pip install -r requirements.txt
-python -m wfbt                         # synthetic regime-switching data (offline, reproducible)
-python -m wfbt --ticker ETH-USD        # real data from Yahoo Finance
-python -m wfbt --csv prices.csv        # any CSV with Date, Close
-python -m wfbt --ticker SPY --periods 252 --train 504 --test 126   # stocks: 252 bars/year
+python main.py                         # generated prices (works offline, same result every time)
+python main.py --ticker ETH-USD        # real data from Yahoo Finance
+python main.py --csv prices.csv        # any CSV with Date, Close
+python main.py --ticker SPY --days-per-year 252 --train 504 --test 126
 python -m pytest -q                    # 7 tests
 ```
 
-Outputs go to `results/`: `windows.csv`, `regimes.csv`, `gates_result.json`, `equity_oos.png`, `param_sweep.png`.
+Outputs go to `results/`: `windows.csv`, `regimes.csv`, `equity_oos.png`, `param_sweep.png`.
 
-## Structure
+## Files
 
 ```
-wfbt/
-  data.py         CSV / Yahoo / synthetic regime-switching prices
-  strategy.py     positions (shifted 1 bar) and net returns after costs
-  walkforward.py  rolling train -> test optimisation, OOS stitching
-  regimes.py      bull / bear / sideways labels from past data only
-  gates.py        pre-registered pass/fail criteria
-  metrics.py      Sharpe, CAGR, max drawdown, volatility
-gates.json        the criteria, fixed before running
+data.py           load prices from CSV / Yahoo, or generate them
+strategy.py       positions, returns after costs, Sharpe, drawdown
+walk_forward.py   train -> test loop, parameter sweep, market regimes
+main.py           command line, decision gates, report and charts
+gates.json        pass/fail rules, written before running the test
+tests/            pytest tests
 ```
 
 ## Stack

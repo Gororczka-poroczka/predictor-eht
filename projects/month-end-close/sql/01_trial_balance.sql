@@ -1,5 +1,3 @@
--- Trial balance: debit/credit totals and closing balance per account for the period.
--- If total debits <> total credits, the ledger itself is broken.
 SELECT g.account,
        c.name,
        c.type,

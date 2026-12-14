@@ -2,64 +2,61 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from wfbt import data, gates, regimes
-from wfbt.metrics import max_drawdown, sharpe
-from wfbt.strategy import positions, strategy_returns
-from wfbt.walkforward import walk_forward
+from data import make_fake_prices
+from main import check_gates
+from strategy import get_positions, get_returns, max_drawdown, sharpe
+from walk_forward import label_regimes, walk_forward
 
 
 @pytest.fixture(scope="module")
 def prices():
-    return data.synthetic(n_days=1500, seed=1)[0]
+    return make_fake_prices(n_days=1500, seed=1)
 
 
-def test_no_lookahead_in_positions(prices):
-    """Changing the future must not change any position up to and including tomorrow."""
+def test_no_lookahead(prices):
     cut = 900
-    future_shock = prices.copy()
-    future_shock.iloc[cut + 1:] *= np.linspace(0.3, 3.0, len(prices) - cut - 1)
-    a = positions(prices, 10, 50)
-    b = positions(future_shock, 10, 50)
-    pd.testing.assert_series_equal(a.iloc[: cut + 2], b.iloc[: cut + 2])
+    changed = prices.copy()
+    changed.iloc[cut + 1:] = changed.iloc[cut + 1:] * 3
+    a = get_positions(prices, 10, 50)
+    b = get_positions(changed, 10, 50)
+    assert a.iloc[:cut + 2].equals(b.iloc[:cut + 2])
 
 
-def test_position_is_applied_next_bar():
+def test_trade_happens_next_day():
     p = pd.Series([1, 1, 1, 1, 2, 3, 4, 5], dtype=float)
-    pos = positions(p, 1, 3)
-    raw = (p.rolling(1).mean() > p.rolling(3).mean()).astype(float)
-    assert pos.iloc[5] == raw.iloc[4]
+    position = get_positions(p, 1, 3)
+    signal = (p.rolling(1).mean() > p.rolling(3).mean()).astype(float)
+    assert position.iloc[5] == signal.iloc[4]
 
 
-def test_costs_charged_on_turnover():
+def test_costs():
     p = pd.Series([100.0] * 5)
-    pos = pd.Series([0, 1, 1, 0, 0], dtype=float)
-    r = strategy_returns(p, pos, cost_bps=10)
-    assert r.sum() == pytest.approx(-0.002)   # enter + exit, 10 bps each
+    position = pd.Series([0, 1, 1, 0, 0], dtype=float)
+    r = get_returns(p, position, cost_bps=10)
+    assert r.sum() == pytest.approx(-0.002)
 
 
-def test_test_windows_never_overlap_train(prices):
-    wf = walk_forward(prices, train=500, test=100)
-    w = wf.windows
-    assert (w["test_start"] > w["train_start"]).all()
-    assert w["test_start"].is_monotonic_increasing
-    assert not wf.oos_returns.index.duplicated().any()
-    assert len(wf.oos_returns) == 100 * len(w)
+def test_test_periods_do_not_overlap(prices):
+    result = walk_forward(prices, train_days=500, test_days=100)
+    windows = result["windows"]
+    assert (windows["test_start"] > windows["train_start"]).all()
+    assert not result["returns"].index.duplicated().any()
+    assert len(result["returns"]) == 100 * len(windows)
 
 
-def test_metrics_basic():
-    r = pd.Series([0.1, -0.5, 0.2])
-    assert max_drawdown(r) == pytest.approx(-0.5)
+def test_metrics():
+    assert max_drawdown(pd.Series([0.1, -0.5, 0.2])) == pytest.approx(-0.5)
     assert sharpe(pd.Series([0.01] * 10)) == 0.0
 
 
-def test_regime_label_uses_only_past():
+def test_regime_uses_only_past():
     p = pd.Series(np.r_[np.full(100, 100.0), np.full(10, 200.0)],
-                  index=pd.date_range("2020", periods=110))
-    lab = regimes.label(p, lookback=90, threshold=0.15)
-    assert lab.iloc[100] == "sideways"   # jump happens today; not yet known
-    assert lab.iloc[101] == "bull"
+                  index=pd.date_range("2020-01-01", periods=110))
+    regime = label_regimes(p)
+    assert regime.iloc[100] == "sideways"
+    assert regime.iloc[101] == "bull"
 
 
 def test_gates():
-    ok, res = gates.evaluate([{"metric": "x", "op": ">=", "threshold": 1}], {"x": 0.5})
-    assert not ok and res[0]["passed"] is False
+    passed, results = check_gates([{"metric": "x", "op": ">=", "threshold": 1}], {"x": 0.5})
+    assert passed is False

@@ -5,7 +5,7 @@ This tool finds out **which orders** differ, **why** (missing order, partial fil
 slippage, fee tier), and **how much each cause costs**.
 
 I built it while running automated strategies live: simulated and real results
-drifted apart, and I needed to know whether the cause was the strategy or the
+were different, and I needed to know if the reason was the strategy or the
 execution.
 
 ## What it does
@@ -38,35 +38,35 @@ sign = +1 BUY, −1 SELL
 
 ## Example output
 
-Run on the bundled sample data (400 orders, 780 fills, with known breaks injected):
+Run on the sample data (400 orders, 580 fills, with known problems added on purpose):
 
 ```
 P&L difference (real - simulated), USDT, by status:
 
                      orders  total_diff  price_effect  qty_effect  fee_effect
-FEE_MISMATCH            9.0      -28.16         -2.61        0.00      -25.56
-HIGH_SLIPPAGE          17.0     -188.18       -188.16        0.00       -0.02
-MATCHED               354.0     -152.36       -152.35       -0.00       -0.01
-MISSING_ON_EXCHANGE     9.0   -16138.05          0.00   -16163.90       25.85
-PARTIAL_FILL           11.0     4155.37         -3.34     4144.33       14.38
+FEE_MISMATCH            8.0      -29.97         -6.17        0.00      -23.80
+HIGH_SLIPPAGE          15.0     -181.30       -181.23       -0.00       -0.07
+MATCHED               357.0     -226.45       -226.41        0.00       -0.04
+MISSING_ON_EXCHANGE     8.0     1982.21          0.00     1964.96       17.25
+PARTIAL_FILL           12.0    -7824.05         -2.89    -7833.09       11.93
 UNEXPECTED_FILL         3.0    -2259.76          0.00    -2257.50       -2.26
-TOTAL                 403.0   -14611.15       -346.46   -14277.07       12.38
+TOTAL                 403.0    -8539.32       -416.70    -8125.64        3.01
 
-49 exceptions out of 403 orders
+46 exceptions out of 403 orders
 ```
 
 How to read it:
-* **Execution cost** of matched orders: −152 USDT of normal slippage, which is the realistic cost the backtest ignored.
-* **17 orders with high slippage** cost more than all 354 normal orders together, so they are worth investigating first.
-* A **wrong fee tier** on 9 orders cost 25.6 USDT in fees.
+* **Execution cost** of matched orders: −226 USDT of normal slippage, which is the realistic cost the backtest ignored.
+* **15 orders with high slippage** cost almost as much as all 357 normal orders together, so they are worth checking first.
+* A **wrong fee tier** on 8 orders cost 23.8 USDT in extra fees.
 * Quantity breaks (missing or partial fills, unexpected trades) show up as cash differences **and** as position breaks. Their P&L impact depends on where the position is closed, so they go to an operations follow-up rather than being "booked" as a loss.
 
 ## Run it
 
 ```bash
 pip install -r requirements.txt
-python -m pnl_recon.generate            # writes sample CSVs to data/
-python -m pnl_recon --sim data/simulated_trades.csv --fills data/exchange_fills.csv --out report.xlsx
+python generate_data.py                 # writes sample CSVs to data/
+python main.py --sim data/simulated_trades.csv --fills data/exchange_fills.csv --out report.xlsx
 python -m pytest -q                     # 9 tests
 ```
 
@@ -81,11 +81,20 @@ Most exchange APIs can export these columns directly (e.g. Binance `myTrades`).
 
 ## Tests
 
-The generator plants each type of break on known orders. The tests check that:
-* every planted break is found **and nothing else is flagged** (no false positives),
+The data generator adds each type of problem to known orders. The tests check that:
+* every added problem is found **and nothing else is flagged** (no false positives),
 * the three effects add up exactly to the total difference,
 * partial fills are volume-weighted correctly,
 * sign conventions are right for sells (selling below the simulated price is a loss).
 
 ## Stack
 Python · pandas · NumPy · openpyxl · pytest
+
+## Files
+
+```
+generate_data.py   creates sample data with known problems
+reconcile.py       matching, statuses, P&L split, position breaks
+main.py            command line + Excel report
+tests/             pytest tests
+```
